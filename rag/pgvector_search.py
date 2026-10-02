@@ -11,6 +11,7 @@ indistinguishable from what the SQLite backend produces.
 """
 import json
 import os
+import re
 import sys
 
 import psycopg
@@ -20,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from schema import load_documents
 from search import DOCUMENTS_PATH, flatten
-from embeddings import EMBEDDING_DIM, doc_embed_text, embed_query, embed_texts
+from embeddings import EMBEDDING_DIM, EMBEDDING_MODEL, doc_embed_text, embed_query, embed_texts
 
 PGVECTOR_URL_ENV = "PGVECTOR_URL"
 TABLE = "chunks"
@@ -60,6 +61,38 @@ def connect(url: str | None = None) -> psycopg.Connection:
     return conn
 
 
+def stored_dim(conn: psycopg.Connection) -> int | None:
+    """Vector width of the existing embedding column, or None if the table isn't there yet."""
+    row = conn.execute(
+        "SELECT format_type(atttypid, atttypmod) FROM pg_attribute"
+        " WHERE attrelid = to_regclass(%s) AND attname = 'embedding'",
+        (TABLE,),
+    ).fetchone()
+    if not row:
+        return None
+    m = re.search(r"\((\d+)\)", row[0])
+    return int(m.group(1)) if m else None
+
+
+def check_dim(conn: psycopg.Connection) -> None:
+    """
+    Refuse to touch a table whose vectors are a different width than the current model.
+
+    CREATE TABLE IF NOT EXISTS silently keeps an existing column, so after an embedding
+    model change the old table survives with the old width. Worse, the resume check counts
+    those rows as done and reports the index complete — the app would then serve queries
+    against vectors it cannot compare. Fail loudly instead.
+    """
+    dim = stored_dim(conn)
+    if dim is not None and dim != EMBEDDING_DIM:
+        raise SystemExit(
+            f"pgvector table `{TABLE}` stores {dim}-dim vectors but {EMBEDDING_MODEL} "
+            f"produces {EMBEDDING_DIM}. The volume predates the current embedding model.\n"
+            f"Rebuild it:  docker compose down -v && docker compose up --build\n"
+            f"(or, against a running database:  DROP TABLE {TABLE};)"
+        )
+
+
 def count_chunks(conn: psycopg.Connection) -> int:
     """Number of indexed chunks; 0 if the table doesn't exist yet."""
     try:
@@ -89,6 +122,7 @@ def build_pg_index(
     expected = len(docs)
 
     with connect(url) as conn:
+        check_dim(conn)
         conn.execute(SCHEMA_SQL)
         if force:
             conn.execute(f"TRUNCATE {TABLE}")

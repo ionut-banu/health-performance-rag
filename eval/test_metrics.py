@@ -3,7 +3,7 @@
 Run with pytest if installed (`uv run python -m pytest eval/ -q`), or standalone
 with no dependencies: `uv run eval/test_metrics.py`.
 """
-from metrics import hit_rate, mrr
+from metrics import hit_rate, mrr, rank_of, rank_of_chapter
 
 RANKS = [1, 2, None, 5]  # relevant chunk found at rank 1, 2, missed, and 5
 
@@ -28,6 +28,37 @@ def test_empty():
 def test_all_missed():
     assert hit_rate([None, None], 10) == 0.0
     assert mrr([None, None]) == 0.0
+
+
+# Retrieved results, in rank order. Two sub-chunks of chapter "s_v_1" appear before
+# the one the ground truth actually targets — the sibling case the chapter-level
+# metric exists to measure.
+RESULTS = [
+    {"id": "s_v_1_0", "parent_chunk_id": "s_v_1"},
+    {"id": "s_v_9_2", "parent_chunk_id": "s_v_9"},
+    {"id": "s_v_1_3", "parent_chunk_id": "s_v_1"},
+]
+
+
+def test_rank_of_exact():
+    assert rank_of("s_v_1_0", RESULTS) == 1
+    assert rank_of("s_v_1_3", RESULTS) == 3
+    assert rank_of("s_v_4_0", RESULTS) is None
+
+
+def test_rank_of_chapter_finds_first_sibling():
+    # Target is at rank 3, but a sibling from the same chapter sits at rank 1.
+    assert rank_of("s_v_1_3", RESULTS) == 3
+    assert rank_of_chapter("s_v_1", RESULTS) == 1
+
+
+def test_rank_of_chapter_missing():
+    assert rank_of_chapter("s_v_7", RESULTS) is None
+
+
+def test_rank_of_chapter_ignores_blank_parents():
+    # flatten() defaults an absent parent_chunk_id to "" — that must never match.
+    assert rank_of_chapter("", [{"id": "x", "parent_chunk_id": ""}]) is None
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ by the commands at the bottom.
 | Query rewriting | with vs without | **without** — rewriting measurably hurts | ✅ off |
 | Generation | basic `rag()` vs `agentic_rag()` | **basic** — better *and* cheaper | ✅ yes |
 | Vector store | sqlitesearch vs Postgres/pgvector | pgvector by a hair; equivalent in practice | pgvector in Docker |
+| Embedding model | multi-qa-MiniLM-L6 vs BGE-base vs E5-base | no model clearly wins | ✅ MiniLM (unchanged) |
 
 ## Methodology
 
@@ -96,6 +97,39 @@ store, so it *must* be unchanged — and it is, to four decimals. If the harness
 row would have moved. (It's how an earlier faulty run was caught: keyword "improved" when only
 the vector backend had changed, which is impossible.)
 
+### Embedding model: is a bigger model worth it?
+
+`multi-qa-MiniLM-L6-cos-v1` (6 layers, 384-dim) is the small/fast end of the embedding
+spectrum, and it was never re-examined once chosen in Module 2. Two newer, larger
+alternatives were tested against it on the full 750-pair set: **`BAAI/bge-base-en-v1.5`**
+and **`intfloat/e5-base-v2`** (both 12 layers, 768-dim).
+
+A retrieval-strength diagnostic motivated the test. Splitting misses by whether the
+*chapter* (not just the exact sub-chunk) was retrieved shows the shipped default,
+`hybrid+rerank`, misses the right chapter entirely on **31% of questions** — four times
+the loss from picking the wrong sub-chunk *within* the right chapter (7.6%). That 31% is a
+first-stage recall problem, which embedding quality should influence directly.
+
+| Approach | MRR (MiniLM) | MRR (BGE, no prefix) | MRR (E5-base) |
+|---|---|---|---|
+| keyword *(control)* | 0.2608 | 0.2608 | 0.2608 |
+| vector | 0.2626 | **0.2824** | 0.2610 |
+| hybrid | **0.3308** | 0.3211 | 0.3164 |
+| **hybrid+rerank** | 0.4286 | **0.4416** | 0.4293 |
+
+BGE without its query instruction prefix edges out MiniLM by +3.0% MRR on the shipped
+default. E5-base is a wash. **Neither closes the 31% recall gap** — chapter-level HR@10
+for the vector arm alone barely moves (MiniLM 0.513, BGE 0.497, E5 0.455), so the
+bottleneck isn't embedding-model quality within this size class. A +3% gain wasn't judged
+worth carrying a second local model and doubling the embedding dimension, so **MiniLM
+stays the default**.
+
+One methodology note worth keeping: BGE's model card recommends prefixing queries with
+`"Represent this sentence for searching relevant passages: "` for retrieval tasks. Tested
+as instructed, BGE *lost* to MiniLM (MRR 0.4360 vs 0.4286); with the prefix removed it
+won (0.4416). A documented best practice measured worse here — the same pattern as query
+rewriting below.
+
 ### Query rewriting
 
 250-pair subsample ([retrieval_rewrite.md](../eval/results/retrieval_rewrite.md)):
@@ -133,6 +167,7 @@ the default given the cost difference.
 - **hybrid + cross-encoder re-rank** is the default retrieval path
   ([retrieve.py](../rag/retrieve.py), [rag.py](../rag/rag.py), [cli.py](../rag/cli.py)).
 - **Query rewriting off** by default — measured as harmful here.
+- **`multi-qa-MiniLM-L6-cos-v1` stays the default embedding model** — BGE-base and E5-base were tested and didn't clearly win; see [Embedding model](#embedding-model-is-a-bigger-model-worth-it).
 - **Basic RAG** is the default generator; `--agentic` remains available.
 - `--retriever keyword|vector|hybrid` and `--no-rerank` reproduce any row above.
 
@@ -149,6 +184,13 @@ uv run eval/test_metrics.py                              # metric unit tests (no
 # Against the containerized pgvector index instead of the local one:
 PGVECTOR_URL=postgresql://rag:ragpass@127.0.0.1:5432/rag \
   uv run eval/evaluate_retrieval.py --out retrieval_pgvector
+```
+
+# Against a different embedding model — indexes are model-scoped, so this never touches
+# the MiniLM index or requires deleting anything:
+#   1. Edit EMBEDDING_MODEL in rag/embeddings.py (prefixes for BGE/E5 already defined)
+#   2. uv run rag/build_vector_index.py       # ~13 min on a GPU, longer on CPU
+#   3. uv run eval/evaluate_retrieval.py --out retrieval_<model>
 ```
 
 Cost: ~$1 on `gpt-4o-mini` (ground truth + judging + the rewrite arm). Retrieval, embeddings and
