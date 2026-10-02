@@ -14,8 +14,10 @@ Definition of done:
 - Every acceptance criterion in the issue is implemented
 - Tests are written for the new behaviour, and the whole suite passes
 - The test count is the same or higher than before you started
-- If gate 2 applies, the retrieval eval has been run and its result
-  is in your comment
+- If gate 2 applies, the retrieval eval has been run with `--out
+  eng-<N>` - never without `--out`, which overwrites the baseline -
+  its result is in your comment, and the `eng-<N>.*` files are not
+  committed
 - The work is committed
 - The issue is still open, with a comment saying what you did, and
   the gate lines in the form shown in "The oracle" in
@@ -36,8 +38,10 @@ checkout's. Every command you run there goes through `uv run` - see
 
 The vector indexes, `.env` and the ingestion inputs are symlinks into
 the main checkout. Treat them as read-only. If your issue rebuilds an
-index, replace that link with a real copy first. Never write through
-a link.
+index, `rm` that link and build a fresh index in the worktree with
+`uv run rag/build_vector_index.py`. Never write through a link, and
+do not copy the file in place of the link - the build refuses an
+index that already holds documents.
 
 One branch per issue, named for it - `issue-7-rrf-sweep`. The script
 creates it. Never commit to `main`, never merge, never push unless
