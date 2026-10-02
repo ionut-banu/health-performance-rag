@@ -159,7 +159,6 @@ together at query time (hybrid), but each is also selectable alone as a baseline
 
 The pipeline above covers **Modules 1 (Agentic RAG)**, **2 (Vector Search)**, **4 (Evaluation)**,
 **5 (Monitoring)**, **6 (Best Practices — sub-chunking, hybrid, re-ranking, query rewriting)**,
-and the interface half of **7**, all ✅ built. Still ahead: containerization (docker-compose) and
-optionally orchestration (Airflow — earns no additional rubric points, since ingestion already
-scores full marks as automated Python scripts). See the Build
-sequence table in [CLAUDE.md](../CLAUDE.md).
+and **7 (End-to-end — app + docker-compose)**, all ✅ built. Module 3 (orchestration) was
+deliberately skipped — see [_docs/decisions.md](../_docs/decisions.md). The milestone history
+is in [_docs/spec.md](../_docs/spec.md) §7.

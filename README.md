@@ -64,7 +64,7 @@ Postgres — no infrastructure at all.
 
 ```bash
 uv sync                            # install pinned dependencies (uv.lock)
-uv run rag/build_vector_index.py   # embed the KB -> data/vector_index.db (~3 min)
+uv run rag/build_vector_index.py   # embed the KB -> data/vector_index_<model>.db (~3 min)
 
 uv run streamlit run app/app.py    # web app — chat + feedback + dashboard
 uv run rag/cli.py "how do I fall asleep faster?"   # or the CLI

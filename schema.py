@@ -1,6 +1,6 @@
 """
 Unified document schema for all ingested content (transcripts + recipes).
-See CLAUDE.md for the full spec.
+See _docs/spec.md §2 for the full spec.
 """
 from dataclasses import dataclass, field, asdict
 from typing import Literal
