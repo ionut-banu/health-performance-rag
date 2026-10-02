@@ -29,7 +29,7 @@ by the commands at the bottom.
   This is deliberately harsh: it measures whether we find *the answer*, not merely the right
   neighbourhood.
 - **Metrics** — hit-rate@k and MRR ([metrics.py](../eval/metrics.py), unit-tested in
-  [test_metrics.py](../eval/test_metrics.py)).
+  [test_metrics.py](../tests/test_metrics.py)).
 - **Generation** — LLM-as-judge: `gpt-4o-mini` grades each answer against the reference passage
   as RELEVANT (1.0) / PARTLY (0.5) / NON (0.0), over 60 questions.
   Script: [evaluate_llm.py](../eval/evaluate_llm.py).
@@ -179,7 +179,7 @@ uv run eval/evaluate_retrieval.py                        # keyword/vector/hybrid
 uv run eval/evaluate_retrieval.py \
   --approaches hybrid+rerank,hybrid+rerank+rewrite --limit 250 --out retrieval_rewrite
 uv run eval/evaluate_llm.py --sample-size 60             # LLM-as-judge, basic vs agentic
-uv run eval/test_metrics.py                              # metric unit tests (no pytest needed)
+uv run pytest                                            # unit tests
 
 # Against the containerized pgvector index instead of the local one:
 PGVECTOR_URL=postgresql://rag:ragpass@127.0.0.1:5432/rag \

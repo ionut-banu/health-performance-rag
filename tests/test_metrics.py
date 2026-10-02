@@ -1,8 +1,4 @@
-"""Unit tests for the pure retrieval metrics.
-
-Run with pytest if installed (`uv run python -m pytest eval/ -q`), or standalone
-with no dependencies: `uv run eval/test_metrics.py`.
-"""
+"""Unit tests for the pure retrieval metrics. Run with `uv run pytest`."""
 from metrics import hit_rate, mrr, rank_of, rank_of_chapter
 
 RANKS = [1, 2, None, 5]  # relevant chunk found at rank 1, 2, missed, and 5
@@ -60,10 +56,3 @@ def test_rank_of_chapter_ignores_blank_parents():
     # flatten() defaults an absent parent_chunk_id to "" — that must never match.
     assert rank_of_chapter("", [{"id": "x", "parent_chunk_id": ""}]) is None
 
-
-if __name__ == "__main__":
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            fn()
-            print(f"ok  {name}")
-    print("all metrics tests passed")

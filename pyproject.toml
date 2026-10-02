@@ -35,3 +35,15 @@ explicit = true
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The code is a set of script directories, not an installed package; modules import
+# each other by bare name (e.g. `from metrics import ...`). The root is here for schema.py;
+# `import rag` still finds rag/rag.py, since a module beats a bare directory.
+pythonpath = ["eval", "rag", "ingestion", "app", "."]

@@ -21,7 +21,7 @@ WORKDIR /app
 
 # Dependencies first, in their own layer, so code changes don't reinstall torch.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project
+RUN uv sync --frozen --no-install-project --no-dev
 
 # Bake the models into the image so the first start doesn't download ~350MB.
 # Only the two modules that name the models are copied first: baking is slow, and putting it
