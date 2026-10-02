@@ -126,8 +126,8 @@ stays the default**.
 
 One methodology note worth keeping: BGE's model card recommends prefixing queries with
 `"Represent this sentence for searching relevant passages: "` for retrieval tasks. Tested
-as instructed, BGE *lost* to MiniLM (MRR 0.4360 vs 0.4286); with the prefix removed it
-won (0.4416). A documented best practice measured worse here — the same pattern as query
+as instructed, BGE beat MiniLM only narrowly (MRR 0.4360 vs 0.4286); with the prefix removed
+it did better still (0.4416). A documented best practice measured worse here — the same pattern as query
 rewriting below.
 
 ### Query rewriting

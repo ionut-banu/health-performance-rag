@@ -17,8 +17,9 @@ Commands
 - `docker compose up --build` - app + Postgres/pgvector, one command
 - `uv run rag/build_vector_index.py` - embed the knowledge base into
   `data/vector_index_<model>.db` for the current `EMBEDDING_MODEL`
-- `uv run eval/evaluate_retrieval.py [--out NAME] [--limit N]` - the
-  retrieval eval (gate 2, see `_docs/process.md`)
+- `uv run eval/evaluate_retrieval.py --out NAME [--limit N]` - the
+  retrieval eval (gate 2, see `_docs/process.md`). Without `--out`
+  it overwrites the baseline, `eval/results/retrieval.json`
 - `uv run eval/evaluate_llm.py --sample-size 60` - LLM-as-judge,
   basic vs agentic. Costs money; run only when an issue asks for it
 - `scripts/worktree.sh <N> <slug>` - a worktree for issue N, with

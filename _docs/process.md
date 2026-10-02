@@ -114,10 +114,12 @@ real usage log the dashboard is built on.
 
 The links are shared, so treat them as read-only. An issue that
 rebuilds an index - a chunking change, a new embedding model -
-replaces the link with a real copy first (`rm` the link, `cp` the
-file) and never writes through it. Writing through the link changes
-the main checkout's index under every other worktree and under the
-baseline.
+removes the link first (`rm data/vector_index_<model>.db`) and builds
+a fresh index in the worktree with `uv run
+rag/build_vector_index.py`. Do not copy the file instead: the build
+refuses an index that already holds documents. Never write through
+the link - that changes the main checkout's index under every other
+worktree and under the baseline.
 
 Remove the worktree when the pull request merges:
 
@@ -251,20 +253,32 @@ are the areas that can change what retrieval returns.
 
       uv run eval/evaluate_retrieval.py --out qa-<N>
 
-- Before is the committed `eval/results/retrieval.json`. After is
+  Always pass `--out`. Without it the run writes over
+  `eval/results/retrieval.json`, the baseline itself. The engineer
+  uses `--out eng-<N>`, QA uses `--out qa-<N>`.
+- Before is `main`'s copy of the baseline, read with `git show
+  main:eval/results/retrieval.json` - not the file in the worktree,
+  which the branch may have changed. After is
   `eval/results/qa-<N>.json`. Report `hybrid+rerank` MRR and HR@1,
   before and after.
-- `keyword` is the control. It never touches the vector store or the
-  re-ranker, so on an unchanged corpus and ground truth it must come
-  out identical to four decimals. If it moved, the harness or the
-  data changed, and that is a FAIL to investigate, not a result. This
-  is how an earlier faulty run was caught: keyword "improved" when
-  only the vector backend had changed, which is impossible.
+- `keyword` is the control. It touches neither the vector store nor
+  the re-ranker, so on a change that leaves the keyword index
+  (`rag/search.py`), the corpus, the ground truth and the metrics
+  alone, it must come out identical to four decimals. If it moved,
+  the harness or the data changed, and that is a FAIL to
+  investigate, not a result. This is how an earlier faulty run was
+  caught: keyword "improved" when only the vector backend had
+  changed, which is impossible.
+- A change that does touch one of those four - boosting chapter
+  titles in the keyword index, a corpus change, new ground truth -
+  moves keyword legitimately. Then the control does not apply, and
+  the issue must say so and say which way keyword is expected to
+  move. QA reports the keyword figures alongside the default path's.
 - A drop in `hybrid+rerank` MRR is a FAIL, except on
   `kind: experiment`, where the measurement is the deliverable.
-- QA deletes its `qa-<N>.*` files when done, so the branch is left as
-  it was found. An experiment's engineer commits their own run under
-  a descriptive name.
+- Nobody commits `eng-<N>.*` or `qa-<N>.*`; delete them when done.
+  An experiment's engineer commits their run under a descriptive
+  name instead.
 
 `uv run eval/evaluate_llm.py` calls the OpenAI API for every answer
 and every judgement, so it costs money. Run it only when an issue's
@@ -278,7 +292,7 @@ Report the gates in this form. The numbers here are illustrative;
 real ones come from the run, never copied from `docs/evaluation.md`:
 
     Tests: uv run pytest, 14 passed, 0 failed (count 12 -> 14)
-    Retrieval: hybrid+rerank MRR 0.43 -> 0.44, HR@1 0.33 -> 0.34; keyword control unchanged
+    Retrieval: hybrid+rerank MRR 0.50 -> 0.51, HR@1 0.40 -> 0.41; keyword control unchanged
 
 or, for an issue gate 2 does not apply to:
 

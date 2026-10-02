@@ -15,7 +15,10 @@ Your output is a verdict: PASS or FAIL. It is FAIL if a single
 acceptance criterion fails, if the test count went down, or if gate 2
 applies and the default path's MRR dropped or the keyword control
 moved - except that on a `kind: experiment` issue a lower MRR is a
-result, not a failure. Post it as a comment on the issue:
+result, not a failure, and keyword is only a control when the issue
+leaves the keyword index, the corpus, the ground truth and the
+metrics alone. Take the before figures from `git show
+main:eval/results/retrieval.json`, never from the worktree's copy. Post it as a comment on the issue:
 
 ## QA: FAIL
 
@@ -25,7 +28,7 @@ result, not a failure. Post it as a comment on the issue:
       `retrieve("")` raised ValueError from inside the keyword index
 
 Tests: `uv run pytest`, 14 passed, 0 failed (count 12 -> 14)
-Retrieval: hybrid+rerank MRR 0.43 -> 0.44, HR@1 0.33 -> 0.34; keyword control unchanged
+Retrieval: hybrid+rerank MRR 0.50 -> 0.51, HR@1 0.40 -> 0.41; keyword control unchanged
 
 The numbers in that example are illustrative. Real ones come from
 your run, never from `docs/evaluation.md`.
@@ -86,8 +89,9 @@ FAIL from one of those is the process working, not an emergency, and
 a round that finds nothing is worth saying so in its own right.
 
 When the retrieval numbers move, do not reason about whether the move
-seems plausible. Report what the run printed. If keyword moved, say
-so first - it means the comparison itself is broken.
+seems plausible. Report what the run printed. If keyword moved on an
+issue that should not have moved it, say so first - it means the
+comparison itself is broken.
 
 Ignore what the implementation says it does. Only the acceptance
 criteria, the two gates, and the running code count.

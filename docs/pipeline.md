@@ -35,7 +35,7 @@ flowchart TD
       K["search.py · build_index()<br/>minsearch TF-IDF · in-memory"]
       V["build_vector_index.py / pgvector_search.py"]
       EMB["embeddings.py<br/>multi-qa-MiniLM-L6 · 384-dim"]
-      VDB[("data/vector_index.db<br/>sqlitesearch HNSW · local default")]
+      VDB[("data/vector_index_<model>.db<br/>sqlitesearch HNSW · local default")]
       PG[("Postgres + pgvector<br/>HNSW · used when PGVECTOR_URL set")]
 
       DOCS --> K
@@ -121,11 +121,11 @@ together at query time (hybrid), but each is also selectable alone as a baseline
 | Backend | Built by | Storage | Notes |
 |---|---|---|---|
 | **Keyword** (Module 1) | [search.py](../rag/search.py) `build_index()` | in-memory, rebuilt each process start | `minsearch` TF-IDF over `text`/`title`/`chapter_title` with boosts. Indexes the **full** chunk text. |
-| **Vector** (Module 2) | [build_vector_index.py](../rag/build_vector_index.py) → [embeddings.py](../rag/embeddings.py) → [vector_search.py](../rag/vector_search.py) | `data/vector_index.db`, **persisted** (reopens without re-embedding) | `sqlitesearch` HNSW over local 384-dim embeddings. Since Module 6's sub-chunking, every chunk fits the model's 512-token window — nothing is truncated. |
+| **Vector** (Module 2) | [build_vector_index.py](../rag/build_vector_index.py) → [embeddings.py](../rag/embeddings.py) → [vector_search.py](../rag/vector_search.py) | `data/vector_index_<model>.db`, **persisted** (reopens without re-embedding) | `sqlitesearch` HNSW over local 384-dim embeddings. Since Module 6's sub-chunking, every chunk fits the model's 512-token window — nothing is truncated. |
 
 > Rebuild rule: after `documents.jsonl` changes, the keyword index refreshes automatically
 > (it's in-memory), but the vector `.db` must be rebuilt:
-> `rm data/vector_index.db && uv run rag/build_vector_index.py`.
+> `rm data/vector_index_<model>.db && uv run rag/build_vector_index.py`.
 
 ## Phase 3 · Retrieval & Answer
 

@@ -21,7 +21,7 @@ The section of `_docs/spec.md` this implements or changes, and anything in it th
 ## Gates
 
 - Tests this adds, and the expected test count after
-- Whether gate 2 applies (`area: retrieval`, `ingestion` or `eval`)
+- Whether gate 2 applies (`area: retrieval`, `ingestion` or `eval`), and whether keyword is a control - it is not when the change touches the keyword index, the corpus, the ground truth or the metrics
 - For an experiment: the hypothesis, and the result that would ship it as the new default
 
 ## Out of scope
@@ -33,4 +33,4 @@ The section of `_docs/spec.md` this implements or changes, and anything in it th
 - Files this should stay inside
 - Libraries to use
 - Guidelines to follow
-- Whether an index must be rebuilt, and so copied rather than linked in the worktree
+- Whether an index must be rebuilt, and so built fresh in the worktree rather than linked

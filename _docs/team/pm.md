@@ -60,8 +60,12 @@ Edge cases worth asking about in this project
   first, in an issue of its own, or every before-and-after comparison
   after it is meaningless.
 - Does it require rebuilding an index? Say so under Constraints. It
-  takes minutes, and the worktree must copy that index, not link it -
-  see "One worktree per subagent" in `_docs/process.md`.
+  takes minutes, and the worktree must remove that index's link and
+  build its own - see "One worktree per subagent" in
+  `_docs/process.md`.
+- Does it touch the keyword index, the corpus, the ground truth or
+  the metrics? Then keyword is not a control for this issue. Say so,
+  and say which way keyword is expected to move.
 - What happens with no results, an empty or whitespace-only query, a
   very long query, a `source` filter that matches nothing?
 - What happens with `PGVECTOR_URL` unset, which is the default, and
