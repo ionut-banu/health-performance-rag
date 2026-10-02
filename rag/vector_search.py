@@ -16,9 +16,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from schema import load_documents
 from search import DOCUMENTS_PATH, KEYWORD_FIELDS, flatten
-from embeddings import doc_embed_text, embed_query, embed_texts
+from embeddings import EMBEDDING_MODEL, doc_embed_text, embed_query, embed_texts
 
-VECTOR_DB_PATH = "data/vector_index.db"
+# Model-scoped, so indexes for different embedding models coexist. Changing
+# EMBEDDING_MODEL then picks up (or builds) that model's own index, instead of silently
+# reopening one whose vectors have the wrong dimensionality — and switching back is just
+# changing the constant, with no rebuild.
+VECTOR_DB_PATH = f"data/vector_index_{EMBEDDING_MODEL.replace('/', '_')}.db"
 
 
 def build_vector_index(
