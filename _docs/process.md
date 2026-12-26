@@ -108,6 +108,9 @@ needs more than that. The script links in, from the main checkout:
 - `data/all_*_episodes.json` and `data/raw_transcripts/` - the
   ingestion inputs
 
+It copies `data/documents.jsonl` instead of linking it, because
+`ingestion/build_documents.py` overwrites that file in place.
+
 It deliberately does not link `data/feedback.db`. The app creates a
 fresh one in the worktree, so nothing run there can add rows to the
 real usage log the dashboard is built on.
