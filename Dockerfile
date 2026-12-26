@@ -34,7 +34,8 @@ from rerank import get_reranker; \
 get_model(); get_reranker(); \
 print('models cached to', __import__('os').environ['HF_HOME'])"
 
-# Application code and the knowledge base (documents.jsonl is re-included in .dockerignore).
+# Application code and the knowledge base. documents.jsonl is not in git: build it first with the
+# ingestion scripts (see README), or the COPY below fails.
 COPY schema.py ./
 COPY rag/ ./rag/
 COPY app/ ./app/
