@@ -90,7 +90,8 @@ flowchart TD
 ## Phase 1 · Ingestion
 
 Turns YouTube channels into a clean, unified set of text chunks. Run the three steps
-**in order, per source** — each is resumable, so interrupted runs continue where they stopped.
+**in order, per source** — steps 1 and 2 are resumable, so interrupted runs continue where they
+stopped. The output is not committed: the transcripts belong to the podcasts' creators.
 
 | # | Step | Reads | Writes | What it does |
 |---|---|---|---|---|

@@ -173,6 +173,11 @@ the default given the cost difference.
 
 ## Reproduce
 
+The transcripts are not in this repo, so build the knowledge base first (see the
+[README](../README.md#ingestion-pipeline)). The committed ground truth points at chunk ids from the
+July 2026 corpus. If captions or chapters have changed on YouTube since, or episodes are missing,
+those questions count as misses, so regenerate the ground truth for a fair score.
+
 ```bash
 uv run eval/generate_ground_truth.py --sample-size 150   # -> eval/ground_truth.jsonl (committed)
 uv run eval/evaluate_retrieval.py                        # keyword/vector/hybrid/hybrid+rerank
