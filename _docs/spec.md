@@ -42,7 +42,7 @@ and dropped from the current one, not argued about.
   Central). The `"recipe"` values in `schema.py`'s Literals are
   leftovers from before this was scoped out.
 - An orchestrator (Airflow, Prefect, Mage or similar). Ingestion is a
-  one-time, already-committed build.
+  one-time build, not a recurring job.
 - Synthetic feedback. The monitoring dashboard shows real usage or
   nothing.
 
@@ -60,7 +60,7 @@ The rubric in `docs/project-guidelines.md`. Status:
 | Ingestion pipeline | ✅ three resumable Python scripts |
 | Monitoring | ✅ thumbs up/down + 7-chart dashboard |
 | Containerization | ✅ docker-compose: app + Postgres/pgvector |
-| Reproducibility | ✅ instructions, `uv.lock`, committed knowledge base |
+| Reproducibility | ✅ instructions, `uv.lock`, scripts that rebuild the knowledge base |
 | Hybrid search (bonus) | ✅ RRF, the default |
 | Document re-ranking (bonus) | ✅ cross-encoder, the default |
 | Query rewriting (bonus) | ✅ implemented and evaluated, off by default |
@@ -96,8 +96,9 @@ Three scripts, run in order, each resumable, each feeding the next:
 3. `ingestion/build_documents.py` - normalize and chunk into
    `data/documents.jsonl`
 
-Only `data/documents.jsonl` is committed, so the system is
-reproducible without re-fetching from YouTube.
+Nothing in `data/` is committed. The transcripts belong to the
+podcasts' creators, so each clone builds `data/documents.jsonl` with
+these scripts before the app, the evals or the Docker image can run.
 
 ### Normalization
 
