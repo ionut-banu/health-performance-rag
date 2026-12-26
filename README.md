@@ -225,4 +225,4 @@ knowledge assumed.
 
 ## Status
 
-🚧 Actively in development, built module-by-module alongside LLM Zoomcamp 2026.
+Complete. Built module by module alongside LLM Zoomcamp 2026 and submitted as its final project.
