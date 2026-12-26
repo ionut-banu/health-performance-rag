@@ -114,3 +114,13 @@ The earlier CLAUDE.md was split by lifecycle: commands and rules
 into AGENTS.md, what the system is into `_docs/spec.md`, and why
 into this file. The design and plan used to set this up were deleted
 once `_docs/` existed; they are in git history.
+
+2026-12-26 - The transcripts are no longer committed
+
+`data/documents.jsonl` held the text of 337 podcast episodes, which
+belongs to their creators, so it was removed from the repo. The cost
+is that a fresh clone has to run ingestion before anything else
+works, and a corpus built later will not match the evaluated one
+exactly. This replaces the "done and committed" reasoning in
+"No orchestrator" above. That decision still stands: ingestion is a
+one-time build with no recurring job to schedule.

@@ -23,10 +23,11 @@ Commands
 - `uv run eval/evaluate_llm.py --sample-size 60` - LLM-as-judge,
   basic vs agentic. Costs money; run only when an issue asks for it
 - `scripts/worktree.sh <N> <slug>` - a worktree for issue N, with
-  the gitignored data linked in
+  the gitignored data linked or copied in
 
-Ingestion is already run and its output committed as
-`data/documents.jsonl`. It is resumable and runs in this order:
+Ingestion builds `data/documents.jsonl`, which is not committed: the
+transcripts belong to the podcasts' creators. Never commit it. The
+scripts run in this order:
 
 - `uv run ingestion/list_all_episodes.py --source huberman|galpin`
 - `uv run ingestion/fetch_transcripts.py --source huberman|galpin`
@@ -50,7 +51,7 @@ Layout
   path, so tests import modules by bare name the way the scripts do
 - `scripts/` - development tooling, not part of the app
 - `schema.py` - the unified document schema
-- `data/` - only `documents.jsonl` is committed. Vector indexes,
+- `data/` - nothing is committed. `documents.jsonl`, vector indexes,
   episode catalogs, raw transcripts and `feedback.db` are local
 - `docs/` - user-facing write-ups: the evaluation, concepts, the
   pipeline, the article, the course rubric. Not specifications

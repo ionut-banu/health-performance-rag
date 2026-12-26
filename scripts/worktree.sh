@@ -36,7 +36,15 @@ link() {
     echo "warning: $1 not found in $main, not linked" >&2
   fi
 }
+mkdir -p "$dir/data"
 link .env
+# Copied, not linked: build_documents.py overwrites this file in place, which
+# through a link would change the main checkout's knowledge base.
+if [ -e "$main/data/documents.jsonl" ]; then
+  cp "$main/data/documents.jsonl" "$dir/data/documents.jsonl"
+else
+  echo "warning: data/documents.jsonl not found in $main, not copied" >&2
+fi
 for f in "$main"/data/vector_index_*.db "$main"/data/all_*_episodes.json; do
   [ -e "$f" ] && link "data/$(basename "$f")"
 done
